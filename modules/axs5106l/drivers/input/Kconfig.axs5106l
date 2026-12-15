@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# =====================================================================
+# AXS5106L 觸控驅動的 Kconfig 選項（modules/axs5106l/drivers/input/Kconfig.axs5106l）
+# 用途：定義是否啟用 AXS5106L 驅動，以及觸控期間的取樣週期。
+# =====================================================================
+
+# INPUT_AXS5106L：啟用 ChipSourceTek AXS5106L 電容觸控控制器驅動
+menuconfig INPUT_AXS5106L
+	bool "AXS5106L capacitive touch controller driver"
+	default y
+	depends on INPUT                                  # 需要輸入子系統
+	depends on DT_HAS_CHIPSOURCETEK_AXS5106L_ENABLED   # 設備樹中要有狀態為 okay 的 chipsourcetek,axs5106l 節點
+	select GPIO                                       # 驅動需要 GPIO（中斷腳與重置腳）
+	select I2C                                        # 驅動透過 I2C 讀取觸控資料
+	select INPUT_TOUCH                                # 使用觸控螢幕共用輔助功能（座標反轉、交換等）
+	help
+	  Enable driver for the ChipSourceTek AXS5106L capacitive touch
+	  controller.
+
+if INPUT_AXS5106L
+
+# INPUT_AXS5106L_PERIOD_MS：觸控資料的取樣週期（毫秒），預設 20，範圍 1～1000。
+# 面板被觸控或中斷腳維持有效期間，兩次讀取觸控資料的間隔；
+# 若沒有設定中斷 GPIO，則會一直依此週期讀取。
+config INPUT_AXS5106L_PERIOD_MS
+	int "Sample period in milliseconds"
+	default 20
+	range 1 1000
+	help
+	  Period between two reads of the touch data while the panel is touched
+	  or the interrupt line stays asserted, or all the time when no interrupt
+	  GPIO is configured.
+
+endif # INPUT_AXS5106L

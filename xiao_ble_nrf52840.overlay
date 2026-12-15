@@ -1,0 +1,29 @@
+/* For more help, browse the devicetree documentation at https://docs.zephyrproject.org/latest/build/dts/index.html
+ * You can also visit the nRF DeviceTree extension documentation at https://docs.nordicsemi.com/bundle/nrf-connect-vscode/page/guides/ncs_configure_app.html#devicetree-support-in-the-extension
+ */
+/* =====================================================================
+ * 板級設備樹 overlay（xiao_ble_nrf52840.overlay）
+ * 用途：針對 xiao_ble/nrf52840 板子補充硬體描述。
+ * 本檔目前只新增一個背光節點 backlight0，供 src/main.c 以 GPIO 開啟背光。
+ * 螢幕（GC9A01）與觸控（CHSC6X）則由 shield seeed_xiao_round_display
+ * 的 overlay 定義。
+ * 注意：下方 #include 的 mipi_dbi.h 在本檔中沒有用到。
+ * ===================================================================== */
+#include <zephyr/dt-bindings/mipi_dbi/mipi_dbi.h>
+
+/ {
+	/*backlight 背光 p1.5 */
+	/* 背光節點：以 gpio-leds 方式描述一顆由 GPIO 控制的背光。
+	 * 實際腳位為 xiao_d 6，也就是 D6 = P1.11（上方註解寫 p1.5，與設定不符）。
+	 * 依 round display shield 的說明，D6 正是用來控制螢幕背光的腳位。 */
+	backlight {
+		compatible = "gpio-leds";           /* 使用 GPIO LED 相容描述 */
+		backlight0: backlight_0 {
+			gpios = <&xiao_d 6 GPIO_ACTIVE_HIGH>;  /* D6 輸出高電位時背光亮 */
+		};
+	};
+
+
+};
+
+

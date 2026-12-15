@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# Out-of-tree copy of drivers/input/Kconfig.axs5106l from upstream Zephyr main.
+# Only change: "depends on INPUT" (upstream gets it from being sourced inside
+# "if INPUT" in drivers/input/Kconfig).
+
+# =====================================================================
+# AXS5106L 外掛模組的 Kconfig 入口（modules/axs5106l/Kconfig）
+# 用途：引入 drivers/input/Kconfig.axs5106l，讓專案可以設定
+#       CONFIG_INPUT_AXS5106L 等選項。
+#       與上游的差別只有補上「depends on INPUT」，因為上游是在
+#       drivers/input/Kconfig 的「if INPUT」區塊內被引入的。
+# =====================================================================
+rsource "drivers/input/Kconfig.axs5106l"
