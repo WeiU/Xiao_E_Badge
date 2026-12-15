@@ -20,6 +20,8 @@ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 
 project(hello_world)
 
-# 將應用程式原始碼 src/main.c 加入編譯
-target_sources(app PRIVATE src/main.c)
+# 將應用程式原始碼加入編譯：src/main.c、觸控事件處理 src/Touch_method.c、多頁畫面 src/Screen.c
+target_sources(app PRIVATE src/main.c
+                           src/Touch_method.c
+                           src/Screen.c)
 
