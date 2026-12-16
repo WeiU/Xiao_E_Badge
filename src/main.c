@@ -6,19 +6,19 @@
 
 /* =====================================================================
  * 主程式（src/main.c）
- * 用途：在 Seeed XIAO nRF52840 搭配螢幕上，用 LVGL 顯示一個「Click me!」
- *       按鈕與點擊次數「Taps: N」。
+ * 用途：在 Seeed XIAO nRF52840 搭配圓形螢幕上，用 LVGL 建立多頁畫面。
+ *       每一頁中央顯示頁碼，左右滑動可切換頁面。
  * 流程：
  *   1. 確認顯示器裝置就緒
  *   2. 將背光腳位（overlay 中的 backlight0）設為輸出並點亮
- *   3. 掃描 I2C 匯流排，把找到的裝置位址印到 Log
- *   4. 建立按鈕與文字標籤，按鈕被點擊時累加次數
- *      （目前按鈕的點擊回呼已移除；改在整個畫面上註冊按下與放開事件）
+ *   3. I2C 掃描目前已註解掉，啟動時不會執行
+ *   4. 呼叫 pages_create() 建立 PAGE_COUNT 個畫面，並顯示第 0 頁
  *   5. 關閉顯示器 blanking，進入迴圈持續處理 LVGL 計時器
  * ===================================================================== */
 
 #include "main.h"
 #include "Touch_method.h"   /* 宣告 on_screen_event()：畫面按下與放開事件的回呼 */
+#include "Screen.h"   /* 宣告 pages_create()：建立多頁畫面 */
 
 LOG_MODULE_REGISTER(app , LOG_LEVEL_DBG);   /* 註冊本模組的 Log，等級為 DBG */
 
@@ -88,29 +88,9 @@ int main(void)
 		return -ENODEV;
 	}
 
-	i2c_scan();   /* 掃描 I2C 裝置並印出位址 */
- 
-    /* 取得目前的作用中畫面，準備讓整個畫面接收觸控事件 */
-    lv_obj_t *scr = SCREEN();
-	lv_obj_add_flag(scr , LV_OBJ_FLAG_CLICKABLE);              /* 讓畫面可以被點擊，才能收到按下事件 */
-	lv_obj_remove_flag(scr, LV_OBJ_FLAG_SCROLLABLE);           /* 關閉畫面捲動，避免滑動被當成捲動 */
-	lv_obj_add_event_cb(scr , on_screen_event , LV_EVENT_PRESSED, NULL);    /* 手指按下時呼叫 on_screen_event */
-	lv_obj_add_event_cb(scr , on_screen_event , LV_EVENT_RELEASED, NULL);   /* 手指放開時呼叫 on_screen_event */
+	//i2c_scan();   /* 掃描 I2C 裝置並印出位址。目前這行被註解掉，不會執行 */
 
-		/* 在目前畫面中央偏上建立按鈕，並註冊點擊事件回呼 */
-	lv_obj_t *btn = BTN_CREATE(SCREEN());
-	lv_obj_align(btn, LV_ALIGN_CENTER, 0, -20);
-	/* 原本註冊在按鈕上的點擊回呼 on_click 已移除，按鈕目前不會累加 Taps */
-
-		/* 在按鈕內建立文字「Click me!」 */
-	lv_obj_t *lbl = lv_label_create(btn);
-	lv_label_set_text(lbl, "Click me!");
-
-	/* 在畫面中央偏下建立顯示點擊次數的標籤 */
-	tap_label = lv_label_create(SCREEN());
-	lv_label_set_text(tap_label, "Taps: 0");
-	lv_obj_align(tap_label, LV_ALIGN_CENTER, 0, 40);
-
+	pages_create();   /* 建立所有頁面，並顯示第 0 頁 */
 
 	lv_timer_handler();            /* 先處理一次 LVGL，把畫面畫出來 */
 	display_blanking_off(disp);    /* 關閉顯示器的 blanking（讓畫面顯示出來） */
